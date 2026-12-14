@@ -1,105 +1,163 @@
-<main class="container-principal">
-  <header class="cabecalho">
-    <div class="cabecalho-brand">
-      <span class="logo-icone">🌐</span>
-      <h1>Tradutor Simultâneo</h1>
-    </div>
-    <p>Traduza código formatado ou texto livre para Inglês e Espanhol</p>
+@if (mensagemSucesso) {
+  <div class="toast-sucesso" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span>{{ mensagemSucesso }}</span>
+  </div>
+}
+
+<div class="shell-monolito">
+  <header class="monolito-topo">
+    <h1>Tradutor <em>Simultâneo</em></h1>
+    <p>Comparação paralela em três colunas — texto livre ou dicionários de código</p>
   </header>
 
-  @if (mensagemSucesso) {
-    <div class="notificacao-sucesso">
-      ✓ {{ mensagemSucesso }}
-    </div>
-  }
-
   @if (mensagemErro) {
-    <section class="alerta-erro" role="alert">
-      {{ mensagemErro }}
-    </section>
+    <div class="monolito-erro" role="alert">{{ mensagemErro }}</div>
   }
 
-  <section class="area-traducao">
-    <div class="campo-texto origem">
-      <label for="entrada-pt"> <span class="fi fi-br"></span> Português </label>
+  <main class="monolito-tricoluna">
+    <section class="monolito-coluna monolito-col-origem">
+      <div class="monolito-col-cabecalho">
+        <label for="mono-pt">
+          <span class="fi fi-br"></span>
+          <span>Português</span>
+        </label>
+        <div class="monolito-col-acoes">
+          <span class="monolito-contagem">{{ contagemCaracteres }}</span>
+          <button
+            type="button"
+            class="monolito-icone-btn"
+            [class.ativo]="idiomaFalando === 'pt-BR'"
+            (click)="falarTexto(textoOrigem, 'pt-BR', $event)"
+            [disabled]="!textoOrigem.trim()"
+            aria-label="Ouvir Português"
+            title="Ouvir pronúncia"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
       <textarea
-        id="entrada-pt"
+        id="mono-pt"
         [(ngModel)]="textoOrigem"
-        placeholder="Digite o texto ou cole um objeto (ex: Chave: 'Valor',)..."
+        (keydown)="aoPressionarTecla($event)"
         [disabled]="estaCarregando"
+        placeholder="Escreva ou cole aqui o conteúdo em português..."
         spellcheck="false"
       ></textarea>
+    </section>
 
-      <div class="acoes">
-        <button
-          (click)="limpar()"
-          [disabled]="estaCarregando || (!textoOrigem && !textoIngles)"
-          class="botao-secundario"
-        >
-          Limpar
-        </button>
-        <button
-          (click)="traduzirTexto()"
-          [disabled]="estaCarregando || !textoOrigem.trim()"
-          class="botao-primario"
-        >
-          @if (estaCarregando) {
-            <span class="indicador-carregamento"></span>
-          }
-          {{ estaCarregando ? "Traduzindo..." : "Traduzir" }}
-        </button>
-      </div>
-    </div>
-
-    <div class="divisor-vertical"></div>
-
-    <div class="resultados">
-      <div class="campo-texto">
-        <label for="saida-en"> <span class="fi fi-us"></span> Inglês </label>
-        <div class="textarea-container">
-          <textarea
-            id="saida-en"
-            [value]="textoIngles"
-            readonly
-            (click)="copiarTexto(textoIngles, 'en')"
-            placeholder="A tradução aparecerá aqui..."
-            [class.carregando]="estaCarregando"
-            [class.sucesso-borda]="areaCopiada === 'en'"
-            class="texto-copiavel"
-            spellcheck="false"
-          ></textarea>
+    <section class="monolito-coluna" [class.monolito-copiado]="areaCopiada === 'en'">
+      <div class="monolito-col-cabecalho">
+        <label for="mono-en">
+          <span class="fi fi-us"></span>
+          <span>Inglês</span>
+        </label>
+        <div class="monolito-col-acoes">
+          <button
+            type="button"
+            class="monolito-icone-btn"
+            [class.ativo]="idiomaFalando === 'en-US'"
+            (click)="falarTexto(textoIngles, 'en-US', $event)"
+            [disabled]="!textoIngles"
+            aria-label="Ouvir Inglês"
+            title="Ouvir pronúncia"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="monolito-copy-link"
+            (click)="copiarTexto(textoIngles, 'en', $event)"
+            [disabled]="!textoIngles"
+          >
+            {{ areaCopiada === 'en' ? 'Copiado' : 'Copiar' }}
+          </button>
         </div>
       </div>
+      <textarea
+        id="mono-en"
+        [value]="textoIngles"
+        readonly
+        (click)="copiarTexto(textoIngles, 'en')"
+        [class.carregando-pulso]="estaCarregando"
+        placeholder="Tradução em inglês lado a lado..."
+        spellcheck="false"
+      ></textarea>
+    </section>
 
-      <div class="campo-texto">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <label for="saida-es"> <span class="fi fi-es"></span> Espanhol </label>
-          @if (textoIngles || textoEspanhol) {
-            <small class="dica-animada">Clique nas traduções para copiar</small>
-          }
-        </div>
-        <div class="textarea-container">
-          <textarea
-            id="saida-es"
-            [value]="textoEspanhol"
-            readonly
-            (click)="copiarTexto(textoEspanhol, 'es')"
-            placeholder="A tradução aparecerá aqui..."
-            [class.carregando]="estaCarregando"
-            [class.sucesso-borda]="areaCopiada === 'es'"
-            class="texto-copiavel"
-            spellcheck="false"
-          ></textarea>
+    <section class="monolito-coluna" [class.monolito-copiado]="areaCopiada === 'es'">
+      <div class="monolito-col-cabecalho">
+        <label for="mono-es">
+          <span class="fi fi-es"></span>
+          <span>Espanhol</span>
+        </label>
+        <div class="monolito-col-acoes">
+          <button
+            type="button"
+            class="monolito-icone-btn"
+            [class.ativo]="idiomaFalando === 'es-ES'"
+            (click)="falarTexto(textoEspanhol, 'es-ES', $event)"
+            [disabled]="!textoEspanhol"
+            aria-label="Ouvir Espanhol"
+            title="Ouvir pronúncia"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="monolito-copy-link"
+            (click)="copiarTexto(textoEspanhol, 'es', $event)"
+            [disabled]="!textoEspanhol"
+          >
+            {{ areaCopiada === 'es' ? 'Copiado' : 'Copiar' }}
+          </button>
         </div>
       </div>
-    </div>
-  </section>
+      <textarea
+        id="mono-es"
+        [value]="textoEspanhol"
+        readonly
+        (click)="copiarTexto(textoEspanhol, 'es')"
+        [class.carregando-pulso]="estaCarregando"
+        placeholder="Tradução em espanhol lado a lado..."
+        spellcheck="false"
+      ></textarea>
+    </section>
+  </main>
 
-  <footer class="rodape-resultados">
+  <div class="monolito-barra-central">
+    <button type="button" class="monolito-btn-ghost" (click)="carregarExemplo()" [disabled]="estaCarregando">
+      Exemplo i18n
+    </button>
+    <button
+      type="button"
+      class="monolito-btn-ouro"
+      (click)="traduzirTexto()"
+      [disabled]="estaCarregando || !textoOrigem.trim()"
+    >
+      @if (estaCarregando) {
+        <span class="spinner-escuro"></span>
+      }
+      <span>{{ estaCarregando ? 'Traduzindo...' : 'Traduzir simultaneamente' }}</span>
+    </button>
+    <button type="button" class="monolito-btn-ghost" (click)="limpar()" [disabled]="estaCarregando || !possuiConteudo">
+      Limpar tudo
+    </button>
+  </div>
 
-
-    <div class="assinatura">
-      <small>Desenvolvido e mantido por: <a href="https://www.linkedin.com/in/dev-roger/" target="_blank" rel="noopener noreferrer" class="link-assinatura">Roger Fernandes</a></small>
-    </div>
+  <footer class="monolito-rodape">
+    <a href="https://www.rogerfr.dev/" target="_blank" rel="noopener noreferrer">Desenvolvido por Roger Fernandes</a>
   </footer>
-</main>
+</div>
